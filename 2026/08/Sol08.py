@@ -17,8 +17,8 @@ def solve(s,start=1457,length=16):
 def is_palindrome(s):
     return all(s[i] == s[-i-1] for i in range(len(s) // 2))
 
-def solve2(s,start=1457,length=16):
-    start += 100000000000000
+def solve2(s,start=1457,length=16,substring='edebcaac'):
+    #start += 100000000000000
     i = 1
     last_found = 0
     """
@@ -42,8 +42,8 @@ def solve2(s,start=1457,length=16):
         if i <= 100:
             print(f"{i}: ({len(s)}). {piece[0:6]}")
         """
-        if "edebcaac" in piece:
-            index = len(s) + piece.index('edebcaac')+1
+        if substring in piece:
+            index = len(s) + piece.index(substring)+1
             print(f"found: {index} ({index-last_found})")
             last_found = index
         s = s + piece
@@ -54,10 +54,10 @@ def solve2(s,start=1457,length=16):
     print(s[start-1:start+length-1])
     #print(len(p_set))
     print(f"i: {i}")
-    indices = [m.start() for m in re.finditer("edebcaac", s)]
+    indices = [m.start() for m in re.finditer(substring, s)]
     def inv(x):
         try:
-            return (-1+math.sqrt(1+8*(x-4)))/2
+            return (-1+math.sqrt(1+8*(x-153)))/2
         except:
             return 0
     print(indices)
@@ -65,5 +65,5 @@ def solve2(s,start=1457,length=16):
 
 #solve(mini_example,1,20)
 #solve2(mini_example, 100000000, 2)
-solve2(example, 9523, 40)
-#solve2(input)
+solve2(example, 9523,substring='bcaaccdebcdeaccd')
+#solve2(input,10000, substring='dqvmkpsjqvmkdpsj')
