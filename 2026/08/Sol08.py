@@ -67,3 +67,5 @@ def solve2(s,start=1457,length=16,substring='edebcaac'):
 #solve2(mini_example, 100000000, 2)
 solve2(example, 9523,substring='bcaaccdebcdeaccd')
 #solve2(input,10000, substring='dqvmkpsjqvmkdpsj')
+print()
+solve(example,1,100)

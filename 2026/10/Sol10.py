@@ -1,4 +1,6 @@
 from collections import deque
+from functools import cache
+import heapq
 
 
 input = """#################################
@@ -154,8 +156,118 @@ def solve(s):
         total *= subtotal
     print(f"Total: {total}")
 
+def solve2(s):
+    labs = s.split('\n\n')
+    total = 1
+    dir = [(1,0),(0,1),(-1,0),(0,-1)]
+    for l in labs:
+        l = l.split()
+        maxX = len(l[0]) 
+        visited = set()
+        ini_coords = []
+        for x in range(maxX):
+            if l[1][x] == '@':
+                ini_coords.append((x,1)) # All starting positions have y=1
+        n = len(ini_coords)
+
+        # Aplicar BFS
+        q = deque([(tuple(ini_coords), 0)]) # (((0,3),(0,10),(0,16)), 3)
+        visited.add(tuple(ini_coords)) # ((0,3),(0,10),(0,16))
+        while q:
+            coords, cost = q.popleft()
+            # Check if coords is solution for all mazes
+            if all(l[y][x] == 'S' for x,y in coords):
+                total *= cost
+                print(f"Cost: {cost}")
+                break
+
+            # Try to move in 4 directions
+            for dx, dy in dir:
+                new_coords = []
+                for x,y in coords:
+                    xx, yy = x+dx, y+dy
+                    if l[yy][xx] != '#':
+                        new_coords.append((xx,yy)) # Move
+                    else:
+                        new_coords.append((x,y)) # Cannot move, stay in place
+                # All robots move and position is not repeated
+                if tuple(new_coords) != coords and not tuple(new_coords) in visited:
+                    q.append((tuple(new_coords), cost+1))
+                    visited.add(tuple(new_coords))
+    print(f"Total: {total}\n")
+            
+def solve2_astar(s):
+    labs = s.split('\n\n')
+    total = 1
+    dir = [(1,0),(0,1),(-1,0),(0,-1)]
+    for l in labs:
+        l = l.split()
+        maxY, maxX = len(l), len(l[0]) 
+        visited = set()
+        ini_coords = []
+        for x in range(maxX):
+            if l[1][x] == '@':
+                ini_coords.append((x,1)) # All starting positions have y=1
+        fi_coords = []
+        for x in range(maxX):
+            if l[maxY - 2][x] == 'S':
+                fi_coords.append((x,maxY-2)) # All finishing positions have y=n-2
+        n = len(ini_coords)
+        
+
+        def h(c): # Manhattan Distance
+            cc = fi_coords
+            return max([abs(cc[i][0]-c[i][0]) + abs(cc[i][1]-c[i][1]) for i in range(len(c))])
+
+        @cache
+        def true_dist(x,y): # True Distance (using BFS)
+            closed = [[False]*maxX for _ in range(maxY)]
+            # Fer BFS
+            q = deque([(x,y,0)])
+            closed[y][x] = True
+            while q:
+                x,y,cost = q.popleft()
+                if l[y][x] =='S':
+                    return cost
+                for dx, dy in dir:
+                    xx, yy = x+dx, y+dy
+                    if not closed[yy][xx] and l[yy][xx] !='#':
+                        q.append((xx,yy,cost+1))
+                        closed[yy][xx] = True
+
+        def hh(c):
+            return max(true_dist(x,y) for x,y in c)
+                
+
+        # Aplicar BFS
+        q = [(hh(ini_coords), 0, tuple(ini_coords))] # (((0,3),(0,10),(0,16)), 3)
+        heapq.heapify(q)
+        visited.add(tuple(ini_coords)) # ((0,3),(0,10),(0,16))
+        while q:
+            f, cost, coords = heapq.heappop(q)
+            # Check if coords is solution for all mazes
+            if all(l[y][x] == 'S' for x,y in coords):
+                total *= cost
+                print(f"Cost: {cost}")
+                break
+
+            # Try to move in 4 directions
+            for dx, dy in dir:
+                new_coords = []
+                for x,y in coords:
+                    xx, yy = x+dx, y+dy
+                    if l[yy][xx] != '#':
+                        new_coords.append((xx,yy)) # Move
+                    else:
+                        new_coords.append((x,y)) # Cannot move, stay in place
+                # All robots move and position is not repeated
+                if tuple(new_coords) != coords and not tuple(new_coords) in visited:
+                    heapq.heappush(q,(hh(new_coords)+cost+1, cost+1, (tuple(new_coords))))
+                    visited.add(tuple(new_coords))
+    print(f"Total: {total}\n")
 
 
 
-solve(example)
-solve(input)
+
+solve2_astar(example)
+solve2_astar(input)
