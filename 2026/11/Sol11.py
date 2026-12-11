@@ -1,3 +1,6 @@
+from collections import deque
+
+
 input = """acc = -209047988577394 - acc if acc < -104029726967409
 acc = acc + -108
 acc = -97966707010099 - acc if acc < -49147776469749
@@ -207,9 +210,78 @@ def solve(s,acc = 2026):
                 acc += op[1]
             else:
                 acc = op[1] - acc
-
     print(acc)
 
+def solve2(s):
+    operations = parse_input(s)
+    nums = {2026}
+    for op in operations[::-1]:
+        if op[2] == 'noif':
+            if op[0] == '+':
+                newNums = {n - op[1] for n in nums}
+            else:
+                newNums = {op[1] - n for n in nums}
+        else:
+            newNums = set()
+            for n in nums:
+                prevN = n - op[1] if (op[0] == '+') else op[1] - n
+                if op[3] == '<':
+                    if prevN < op[4]:
+                        newNums.add(prevN)
+                    if n >= op[4]:
+                        newNums.add(n)
+                else:
+                    if prevN > op[4]:
+                        newNums.add(prevN)
+                    if n <= op[4]:
+                        newNums.add(n)
+        nums = newNums
+        #print(sorted(nums))
+    #print(sorted(nums))
+    print(len(nums))
+
+def solve2_efficient(s):
+    operations = parse_input(s)
+    nums = [(2026,2026)]
+    for op in operations[::-1]:
+        if op[2] == 'noif':
+            if op[0] == '+':
+                newNums = [(ini - op[1], fi - op[1]) for ini, fi in nums]
+            else:
+                newNums = [(op[1] - fi, op[1] - ini) for ini, fi in nums]
+        else:
+            newNums = []
+            for ini, fi in nums:
+                prevIni, prevFi = (ini - op[1], fi - op[1]) if (op[0] == '+') else (op[1] - fi, op[1] - ini)
+                if op[3] == '<':
+                    if prevIni < op[4]:
+                        newNums.append((prevIni, min(prevFi, op[4]-1)))
+                    if fi >= op[4]:
+                        newNums.append((max(ini,op[4]), fi))
+                else:
+                    if prevFi > op[4]:
+                        newNums.append((max(prevIni,op[4]+1), prevFi))
+                    if ini <= op[4]:
+                        newNums.append((ini, min(op[4],fi)))
+        # Fusionar rangos de nums
+        newNums.sort()
+        nums = [newNums[0]]
+        for b0,b1 in newNums[1:]:
+            a0,a1 = nums[-1]
+            if b0 <= a1 + 1:
+                nums[-1] = (a0, max(a1,b1))
+            else:
+                nums.append((b0, b1))
+
+    print(nums)
+    count = 0
+    for ini,fi in nums:
+        count += fi - ini + 1
+    print(count)
+
+        
 
 solve(example)
 solve(input)
+solve2_efficient(example)
+solve2_efficient(input)
